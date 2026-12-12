@@ -1,0 +1,37 @@
+[server]
+enableStaticServing = true
+
+[theme]
+base = "dark"
+primaryColor = "#DB0000"
+backgroundColor = "#000000"
+secondaryBackgroundColor = "#1A1616"
+textColor = "#FFFFFF"
+borderColor = "#2A2424"
+linkColor = "#DB0000"
+baseRadius = "10px"
+font = "Netflix Sans, Helvetica Neue, Arial, sans-serif"
+headingFont = "Netflix Sans, Helvetica Neue, Arial, sans-serif"
+
+[[theme.fontFaces]]
+family = "Netflix Sans"
+url = "app/static/fonts/NetflixSans-Rg.woff2"
+weight = 400
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Netflix Sans"
+url = "app/static/fonts/NetflixSans-Md.woff2"
+weight = 500
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Netflix Sans"
+url = "app/static/fonts/NetflixSans-Bd.woff2"
+weight = 700
+style = "normal"
+
+[theme.sidebar]
+backgroundColor = "#0A0808"
+secondaryBackgroundColor = "#1A1616"
+borderColor = "#1F1A1A"
