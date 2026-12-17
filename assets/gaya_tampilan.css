@@ -46,6 +46,7 @@
     --nf-radius: 14px;
     --nf-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
     --nf-font: 'Netflix Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --nf-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Code', Consolas, 'Liberation Mono', monospace;
 }
 
 *, *::before, *::after {
@@ -858,6 +859,519 @@ div[data-testid="stPyplot"] img,
     font-size: 12.5px;
 }
 
+/* ---------- Judul Bagian ---------- */
+.nf-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin: 8px 0 12px 0;
+}
+
+.nf-section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--nf-white);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.nf-section-title::before {
+    content: "";
+    flex-shrink: 0;
+    width: 4px;
+    height: 16px;
+    border-radius: 2px;
+    background: var(--nf-red);
+}
+
+.nf-section-sub {
+    color: var(--nf-muted);
+    font-size: 12.5px;
+}
+
+/* ---------- Kartu Skema Tabel SQL ---------- */
+.sk-card {
+    background: #141111;
+    border: 1px solid rgba(86, 77, 77, 0.32);
+    border-radius: 16px;
+    padding: 18px;
+    margin: 18px 0 12px 0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.sk-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(86, 77, 77, 0.3);
+}
+
+.sk-head-ico {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: var(--nf-white);
+    background: linear-gradient(135deg, var(--nf-red), var(--nf-red-dark));
+}
+
+.sk-head-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.sk-kicker {
+    color: var(--nf-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+}
+
+.sk-title {
+    color: var(--nf-white);
+    font-family: var(--nf-mono);
+    font-size: 17px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.sk-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.sk-chip {
+    background: rgba(86, 77, 77, 0.22);
+    border: 1px solid rgba(86, 77, 77, 0.45);
+    color: #D6CFCF;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.sk-chip b { color: var(--nf-white); }
+
+.sk-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+    gap: 10px;
+}
+
+.sk-col {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    background: var(--nf-surface-2);
+    border: 1px solid rgba(86, 77, 77, 0.35);
+    border-radius: 12px;
+    transition: border-color .15s ease, transform .15s ease;
+}
+
+.sk-col:hover {
+    border-color: rgba(219, 0, 0, 0.45);
+    transform: translateY(-2px);
+}
+
+.sk-col--pk {
+    border-color: rgba(219, 0, 0, 0.45);
+    background:
+        linear-gradient(135deg, rgba(219, 0, 0, 0.14) 0%, rgba(219, 0, 0, 0.02) 100%),
+        var(--nf-surface-2);
+}
+
+.sk-col-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.sk-type-ico {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    font-family: var(--nf-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--nf-white);
+    background: rgba(86, 77, 77, 0.45);
+}
+
+.sk-type-ico--integer { background: rgba(219, 0, 0, 0.35); }
+
+.sk-col-name {
+    color: var(--nf-white);
+    font-family: var(--nf-mono);
+    font-size: 13.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sk-col-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.sk-type,
+.sk-flag {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .6px;
+    line-height: 1.5;
+    padding: 1px 7px;
+    border-radius: 4px;
+}
+
+.sk-type {
+    color: #D6CFCF;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.sk-flag--pk {
+    color: var(--nf-white);
+    background: var(--nf-red);
+    border: 1px solid var(--nf-red);
+}
+
+.sk-flag--nn {
+    color: var(--nf-white);
+    background: rgba(131, 16, 16, 0.6);
+    border: 1px solid var(--nf-red-35);
+}
+
+.sk-col-desc {
+    color: var(--nf-muted);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.sk-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(86, 77, 77, 0.3);
+    color: var(--nf-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.sk-foot b { color: var(--nf-white); }
+
+/* ---------- Kartu Dokumen NoSQL ---------- */
+.doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 16px;
+    margin-bottom: 12px;
+}
+
+.doc-card {
+    position: relative;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px 18px 14px 20px;
+    background: #141111;
+    border: 1px solid rgba(86, 77, 77, 0.32);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.doc-card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--nf-gray);
+}
+
+.doc-card--v2::before { background: var(--nf-red); }
+
+.doc-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(219, 0, 0, 0.45);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(219, 0, 0, 0.12);
+}
+
+.doc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.doc-id {
+    color: var(--nf-muted);
+    font-family: var(--nf-mono);
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(86, 77, 77, 0.2);
+    border: 1px solid rgba(86, 77, 77, 0.4);
+}
+
+.doc-ver {
+    flex-shrink: 0;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: var(--nf-white);
+    background: rgba(86, 77, 77, 0.45);
+}
+
+.doc-ver--v2 { background: var(--nf-red); }
+
+.doc-title {
+    color: var(--nf-white);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.doc-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.doc-chip {
+    max-width: 100%;
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: #EDE8E8;
+    background: rgba(86, 77, 77, 0.22);
+    border: 1px solid rgba(86, 77, 77, 0.45);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.doc-chip--solid {
+    background: var(--nf-red-16);
+    border-color: var(--nf-red-35);
+}
+
+.doc-progress-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+    color: var(--nf-muted);
+    font-size: 12px;
+}
+
+.doc-progress-head b {
+    color: var(--nf-white);
+    font-size: 13px;
+}
+
+.doc-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(86, 77, 77, 0.35);
+    overflow: hidden;
+}
+
+.doc-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--nf-red-dark), var(--nf-red));
+}
+
+.doc-fields {
+    display: flex;
+    flex-direction: column;
+    background: var(--nf-surface-2);
+    border: 1px solid rgba(86, 77, 77, 0.3);
+    border-radius: 10px;
+}
+
+.doc-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    padding: 7px 12px;
+}
+
+.doc-field + .doc-field { border-top: 1px solid rgba(86, 77, 77, 0.3); }
+
+.doc-field span {
+    flex-shrink: 0;
+    color: var(--nf-muted);
+    font-size: 12px;
+}
+
+.doc-field b {
+    min-width: 0;
+    color: var(--nf-white);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.doc-extra {
+    padding: 10px;
+    border-radius: 10px;
+    background: rgba(219, 0, 0, 0.06);
+    border: 1px dashed rgba(219, 0, 0, 0.45);
+}
+
+.doc-extra-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    color: var(--nf-white);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.doc-extra-label::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--nf-red);
+}
+
+.doc-extra-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.doc-kv {
+    display: inline-flex;
+    gap: 6px;
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(219, 0, 0, 0.3);
+}
+
+.doc-kv i {
+    font-style: normal;
+    color: var(--nf-muted);
+}
+
+.doc-kv b { color: var(--nf-white); }
+
+.doc-foot {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid rgba(86, 77, 77, 0.3);
+    color: var(--nf-muted);
+    font-size: 11.5px;
+}
+
+.doc-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.doc-show { font-family: var(--nf-mono); }
+
+/* ---------- Ringkasan Karantina ---------- */
+.kar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.kar-item {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px;
+    background: var(--nf-surface-2);
+    border: 1px solid rgba(86, 77, 77, 0.35);
+    border-radius: 12px;
+}
+
+.kar-num {
+    color: var(--nf-white);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.kar-label {
+    min-height: 2.7em;
+    color: #D6CFCF;
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.kar-bar {
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(86, 77, 77, 0.35);
+    overflow: hidden;
+}
+
+.kar-bar span {
+    display: block;
+    height: 100%;
+    background: var(--nf-red);
+}
+
+.kar-pct {
+    color: var(--nf-muted);
+    font-size: 11px;
+}
+
 /* ---------- Badge Status ---------- */
 .nf-badge {
     display: inline-block;
@@ -1088,6 +1602,55 @@ div[data-testid="stPyplot"] img,
     .rek-tag {
         font-size: 11px;
         padding: 2px 8px;
+    }
+
+    .sk-card {
+        padding: 14px;
+        border-radius: 14px;
+    }
+
+    .sk-head-ico {
+        width: 34px;
+        height: 34px;
+    }
+
+    .sk-title {
+        font-size: 15px;
+    }
+
+    /* Kartu kolom versi ringkas: nama + tag satu baris, deskripsi di bawah */
+    .sk-grid {
+        gap: 8px;
+    }
+
+    .sk-col {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 8px;
+        padding: 10px 12px;
+    }
+
+    .sk-col-top {
+        flex: 1 1 auto;
+    }
+
+    .sk-col-desc {
+        flex-basis: 100%;
+    }
+
+    .doc-card {
+        padding: 14px 14px 12px 16px;
+        gap: 10px;
+        border-radius: 14px;
+    }
+
+    .doc-title {
+        font-size: 15.5px;
+    }
+
+    .doc-field {
+        padding: 6px 10px;
     }
 }
 

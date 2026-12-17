@@ -1,11 +1,17 @@
 import json
+from collections import Counter
+from datetime import datetime
 from html import escape
 
 import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 from config.pengaturan import FILE_CSS
-from models.model_penyimpanan import jalankan_uji_penyimpanan
+from models.model_penyimpanan import (
+    NAMA_TABEL_LOG,
+    SKEMA_LOG_TONTONAN,
+    jalankan_uji_penyimpanan,
+)
 from models.model_prediksi import evaluasi_satu_konsep, simulasi_lintas_negara
 from models.model_rekomendasi import (
     cari_rekomendasi_berbobot,
@@ -177,6 +183,185 @@ def html_kartu_rekomendasi(baris, peringkat):
     """
 
 
+def tampilkan_judul_bagian(judul, sub=""):
+    sub_html = f'<div class="nf-section-sub">{sub}</div>' if sub else ""
+    render_html(
+        f'<div class="nf-section-head"><div class="nf-section-title">{judul}</div>{sub_html}</div>'
+    )
+
+
+_IKON_TABEL = (
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+    '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>'
+)
+_IKON_JAM = (
+    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    'stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+)
+_GLIF_TIPE = {"TEXT": "Aa", "INTEGER": "#", "REAL": "0.0"}
+_LABEL_BATASAN = {"PRIMARY KEY": ("PK", "pk"), "NOT NULL": ("NOT NULL", "nn")}
+
+
+def tampilkan_skema_sql(skema_kolom, nama_tabel, jumlah_record):
+    """Tampilkan skema tabel SQL sebagai kartu per kolom, bukan blok kode DDL."""
+    jumlah_teks = sum(k["tipe"] == "TEXT" for k in skema_kolom)
+    jumlah_angka = sum(k["tipe"] == "INTEGER" for k in skema_kolom)
+
+    kartu_kolom = ""
+    for kolom in skema_kolom:
+        tipe = kolom["tipe"].upper()
+        lencana = "".join(
+            f'<span class="sk-flag sk-flag--{_LABEL_BATASAN.get(b, (b, "nn"))[1]}">'
+            f'{_LABEL_BATASAN.get(b, (b, "nn"))[0]}</span>'
+            for b in kolom["batasan"]
+        )
+        kelas_pk = " sk-col--pk" if "PRIMARY KEY" in kolom["batasan"] else ""
+        kartu_kolom += f"""
+        <div class="sk-col{kelas_pk}">
+            <div class="sk-col-top">
+                <span class="sk-type-ico sk-type-ico--{tipe.lower()}">{_GLIF_TIPE.get(tipe, '?')}</span>
+                <span class="sk-col-name" title="{escape(kolom['kolom'])}">{escape(kolom['kolom'])}</span>
+            </div>
+            <div class="sk-col-tags"><span class="sk-type">{tipe}</span>{lencana}</div>
+            <div class="sk-col-desc">{escape(kolom['deskripsi'])}</div>
+        </div>
+        """
+
+    render_html(
+        f"""
+        <div class="sk-card">
+            <div class="sk-head">
+                <div class="sk-head-ico">{_IKON_TABEL}</div>
+                <div class="sk-head-text">
+                    <div class="sk-kicker">Skema Tabel SQL &middot; SQLite</div>
+                    <div class="sk-title">{escape(nama_tabel)}</div>
+                </div>
+                <div class="sk-chips">
+                    <span class="sk-chip"><b>{len(skema_kolom)}</b>&nbsp;kolom</span>
+                    <span class="sk-chip"><b>{jumlah_teks}</b>&nbsp;TEXT &middot; <b>{jumlah_angka}</b>&nbsp;INTEGER</span>
+                    <span class="sk-chip"><b>{jumlah_record:,}</b>&nbsp;record diuji</span>
+                </div>
+            </div>
+            <div class="sk-grid">{kartu_kolom}</div>
+            <div class="sk-foot">
+                <span><span class="sk-flag sk-flag--pk">PK</span>&nbsp;Primary Key, nilai unik</span>
+                <span><span class="sk-flag sk-flag--nn">NOT NULL</span>&nbsp;Wajib diisi</span>
+                <span>Skema tetap (<b>schema-on-write</b>): atribut di luar kolom ini ditolak sampai tabel diubah dengan ALTER TABLE.</span>
+            </div>
+        </div>
+        """
+    )
+
+
+_BULAN_SINGKAT = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
+_ATRIBUT_DOKUMEN_DASAR = {kolom["kolom"] for kolom in SKEMA_LOG_TONTONAN} | {"versi_skema"}
+_LABEL_ATRIBUT_TAMBAHAN = {
+    "resolusi_video": "Resolusi",
+    "skip_intro": "Skip Intro",
+    "kualitas_jaringan_mbps": "Jaringan (Mbps)",
+}
+
+
+def _format_waktu(teks):
+    try:
+        waktu = datetime.fromisoformat(str(teks))
+    except ValueError:
+        return escape(str(teks))
+    return f"{waktu.day} {_BULAN_SINGKAT[waktu.month - 1]} {waktu.year} &middot; {waktu:%H:%M:%S}"
+
+
+def _format_nilai(nilai):
+    if isinstance(nilai, bool):
+        return "Ya" if nilai else "Tidak"
+    return escape(str(nilai))
+
+
+def html_kartu_dokumen(dokumen):
+    def nilai(kunci):
+        return escape(str(dokumen.get(kunci, "-")))
+
+    versi = str(dokumen.get("versi_skema", "V1")).upper()
+    try:
+        persen = float(dokumen.get("persen_selesai", 0))
+    except (TypeError, ValueError):
+        persen = 0.0
+    lebar_bar = max(0.0, min(100.0, persen))
+
+    tambahan = {k: v for k, v in dokumen.items() if k not in _ATRIBUT_DOKUMEN_DASAR}
+    blok_tambahan = ""
+    if tambahan:
+        isi_tambahan = "".join(
+            f'<span class="doc-kv"><i>{escape(_LABEL_ATRIBUT_TAMBAHAN.get(k, k))}</i>'
+            f"<b>{_format_nilai(v)}</b></span>"
+            for k, v in tambahan.items()
+        )
+        blok_tambahan = (
+            '<div class="doc-extra"><div class="doc-extra-label">Atribut baru, tanpa ALTER TABLE</div>'
+            f'<div class="doc-extra-list">{isi_tambahan}</div></div>'
+        )
+
+    return f"""
+    <div class="doc-card doc-card--{versi.lower()}">
+        <div class="doc-top">
+            <span class="doc-id">{nilai('log_id')}</span>
+            <span class="doc-ver doc-ver--{versi.lower()}">Skema {escape(versi)}</span>
+        </div>
+        <div class="doc-title" title="{nilai('judul')}">{nilai('judul')}</div>
+        <div class="doc-chips">
+            <span class="doc-chip doc-chip--solid">{nilai('kategori')}</span>
+            <span class="doc-chip" title="{nilai('genre_utama')}">{nilai('genre_utama')}</span>
+            <span class="doc-chip" title="{nilai('negara_utama')}">{nilai('negara_utama')}</span>
+        </div>
+        <div class="doc-progress">
+            <div class="doc-progress-head"><span>Selesai ditonton</span><b>{persen:.0f}%</b></div>
+            <div class="doc-bar"><span style="width:{lebar_bar:.0f}%"></span></div>
+        </div>
+        <div class="doc-fields">
+            <div class="doc-field"><span>User</span><b title="{nilai('user_id')}">{nilai('user_id')}</b></div>
+            <div class="doc-field"><span>Durasi</span><b>{nilai('durasi_menit')} menit</b></div>
+            <div class="doc-field"><span>Perangkat</span><b title="{nilai('perangkat')}">{nilai('perangkat')}</b></div>
+        </div>
+        {blok_tambahan}
+        <div class="doc-foot">
+            <span class="doc-time">{_IKON_JAM}{_format_waktu(dokumen.get('waktu_akses', '-'))}</span>
+            <span class="doc-show">show_id: {nilai('show_id')}</span>
+        </div>
+    </div>
+    """
+
+
+def tampilkan_dokumen_nosql(daftar_dokumen):
+    if not daftar_dokumen:
+        st.info("Belum ada dokumen log tontonan.")
+        return
+    semua_kartu = "".join(html_kartu_dokumen(dok) for dok in daftar_dokumen)
+    render_html(f'<div class="doc-grid">{semua_kartu}</div>')
+
+
+def tampilkan_ringkasan_karantina(kumpulan_karantina):
+    """Kartu jumlah record karantina per jenis anomali."""
+    total = len(kumpulan_karantina)
+    if total == 0:
+        return
+    per_alasan = Counter(
+        str(item.get("alasan_karantina", "")).split("(")[0].strip() or "Lainnya"
+        for item in kumpulan_karantina
+    )
+    kartu = ""
+    for alasan, jumlah in per_alasan.most_common():
+        porsi = jumlah / total * 100
+        kartu += f"""
+        <div class="kar-item">
+            <div class="kar-num">{jumlah:,}</div>
+            <div class="kar-label">{escape(alasan)}</div>
+            <div class="kar-bar"><span style="width:{porsi:.1f}%"></span></div>
+            <div class="kar-pct">{porsi:.1f}% dari karantina</div>
+        </div>
+        """
+    render_html(f'<div class="kar-grid">{kartu}</div>')
+
+
 def tampilkan_halaman_satu(
     data_bersih,
     ringkasan_audit,
@@ -190,39 +375,7 @@ def tampilkan_halaman_satu(
         "Ringkasan ingestion log tontonan, karantina data, dan performa penyimpanan",
     )
 
-    total_log_aktif = len(kumpulan_log)
-    tampilkan_kartu_stat(
-        [
-            {
-                "label": "Katalog Bersih",
-                "nilai": f"{ringkasan_audit['total_bersih']:,}",
-                "sub": "Judul siap analisis",
-                "varian": "merah",
-                "dekorasi": "batang",
-            },
-            {
-                "label": "Stream Log",
-                "nilai": f"{total_log_aktif:,}",
-                "sub": "Event tontonan aktif",
-                "varian": "tua",
-                "dekorasi": "gelombang",
-            },
-            {
-                "label": "Karantina",
-                "nilai": f"{len(kumpulan_karantina):,}",
-                "sub": "Record anomali",
-                "varian": "abu",
-                "dekorasi": "garis",
-            },
-            {
-                "label": "Kualitas Data",
-                "nilai": f"{ringkasan_audit['skor_kualitas']}%",
-                "sub": "Skor kelengkapan",
-                "varian": "campur",
-                "dekorasi": "cincin",
-            },
-        ]
-    )
+    slot_kartu = st.empty()
 
     area_utama, panel_kanan = st.columns([2.2, 1], gap="large")
 
@@ -359,18 +512,32 @@ def tampilkan_halaman_satu(
             st.pyplot(fig_bench)
             plt.close(fig_bench)
 
-            with st.expander("Lihat Skema Tabel SQL"):
+            tampilkan_skema_sql(
+                SKEMA_LOG_TONTONAN,
+                NAMA_TABEL_LOG,
+                min(batas_uji, len(st.session_state["kumpulan_log"])),
+            )
+            with st.expander("Lihat Kode DDL SQL"):
                 st.code(skema_sql, language="sql")
 
         with tab_data:
-            st.markdown("**Dokumen NoSQL Terbaru (JSON)**")
-            st.code(
-                json.dumps(st.session_state["kumpulan_log"][:4], indent=2),
-                language="json",
+            dokumen_terbaru = st.session_state["kumpulan_log"][:4]
+            tampilkan_judul_bagian(
+                "Dokumen NoSQL Terbaru",
+                f"{len(dokumen_terbaru)} dokumen terakhir di koleksi JSON "
+                f"{NAMA_TABEL_LOG}",
             )
+            tampilkan_dokumen_nosql(dokumen_terbaru)
+            with st.expander("Lihat Format JSON Mentah"):
+                st.code(json.dumps(dokumen_terbaru, indent=2), language="json")
+
             karantina_aktif = st.session_state["kumpulan_karantina"]
-            st.markdown(f"**Log Anomali di Karantina ({len(karantina_aktif):,} Data)**")
+            tampilkan_judul_bagian(
+                f"Log Anomali di Karantina ({len(karantina_aktif):,} Data)",
+                "Record yang gagal validasi dan dipisahkan dari stream utama",
+            )
             if karantina_aktif:
+                tampilkan_ringkasan_karantina(karantina_aktif)
                 st.dataframe(
                     pd.DataFrame(karantina_aktif),
                     use_container_width=True,
@@ -443,6 +610,40 @@ def tampilkan_halaman_satu(
                     height=320,
                     hide_index=True,
                 )
+
+    with slot_kartu.container():
+        tampilkan_kartu_stat(
+            [
+                {
+                    "label": "Katalog Bersih",
+                    "nilai": f"{ringkasan_audit['total_bersih']:,}",
+                    "sub": "Judul siap analisis",
+                    "varian": "merah",
+                    "dekorasi": "batang",
+                },
+                {
+                    "label": "Stream Log",
+                    "nilai": f"{len(st.session_state['kumpulan_log']):,}",
+                    "sub": "Event tontonan aktif",
+                    "varian": "tua",
+                    "dekorasi": "gelombang",
+                },
+                {
+                    "label": "Karantina",
+                    "nilai": f"{len(st.session_state['kumpulan_karantina']):,}",
+                    "sub": "Record anomali",
+                    "varian": "abu",
+                    "dekorasi": "garis",
+                },
+                {
+                    "label": "Kualitas Data",
+                    "nilai": f"{ringkasan_audit['skor_kualitas']}%",
+                    "sub": "Skor kelengkapan",
+                    "varian": "campur",
+                    "dekorasi": "cincin",
+                },
+            ]
+        )
 
 
 def tampilkan_halaman_dua(

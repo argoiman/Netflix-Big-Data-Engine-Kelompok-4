@@ -4,6 +4,34 @@ import time
 import pandas as pd
 from config.pengaturan import DB_NOSQL, DB_SQLITE
 
+NAMA_TABEL_LOG = "log_tontonan"
+
+# Satu sumber kebenaran untuk skema tabel SQL: dipakai untuk memilih kolom
+# yang ditulis ke SQLite, membangun DDL, dan menampilkan kartu skema di UI.
+SKEMA_LOG_TONTONAN = [
+    {"kolom": "log_id", "tipe": "TEXT", "batasan": ["PRIMARY KEY"], "deskripsi": "ID unik setiap event tontonan"},
+    {"kolom": "user_id", "tipe": "TEXT", "batasan": ["NOT NULL"], "deskripsi": "Akun penonton yang memutar tayangan"},
+    {"kolom": "show_id", "tipe": "TEXT", "batasan": ["NOT NULL"], "deskripsi": "Kunci relasi ke tabel katalog"},
+    {"kolom": "judul", "tipe": "TEXT", "batasan": [], "deskripsi": "Judul film atau serial"},
+    {"kolom": "kategori", "tipe": "TEXT", "batasan": [], "deskripsi": "Format tayangan: Movie atau TV Show"},
+    {"kolom": "genre_utama", "tipe": "TEXT", "batasan": [], "deskripsi": "Genre pertama dari katalog"},
+    {"kolom": "negara_utama", "tipe": "TEXT", "batasan": [], "deskripsi": "Negara produksi utama"},
+    {"kolom": "durasi_menit", "tipe": "INTEGER", "batasan": [], "deskripsi": "Lama menonton dalam menit"},
+    {"kolom": "persen_selesai", "tipe": "INTEGER", "batasan": [], "deskripsi": "Porsi tayangan yang selesai (%)"},
+    {"kolom": "perangkat", "tipe": "TEXT", "batasan": [], "deskripsi": "Perangkat yang dipakai menonton"},
+    {"kolom": "waktu_akses", "tipe": "TEXT", "batasan": [], "deskripsi": "Waktu event (format ISO-8601)"},
+]
+
+
+def bangun_ddl_sql(nama_tabel=NAMA_TABEL_LOG, skema=SKEMA_LOG_TONTONAN):
+    baris_kolom = []
+    for kolom in skema:
+        definisi = f"    {kolom['kolom']} {kolom['tipe']}"
+        if kolom["batasan"]:
+            definisi += " " + " ".join(kolom["batasan"])
+        baris_kolom.append(definisi)
+    return f"CREATE TABLE {nama_tabel} (\n" + ",\n".join(baris_kolom) + "\n);"
+
 
 def jalankan_uji_penyimpanan(data_bersih, kumpulan_log, batas_maksimal):
     batas_aktual = min(int(batas_maksimal), len(kumpulan_log))
@@ -22,24 +50,12 @@ def jalankan_uji_penyimpanan(data_bersih, kumpulan_log, batas_maksimal):
     for jumlah in titik_uji:
         potongan_log = kumpulan_log[:jumlah]
         df_potongan = pd.DataFrame(potongan_log)
-        kolom_aman = [
-            "log_id",
-            "user_id",
-            "show_id",
-            "judul",
-            "kategori",
-            "genre_utama",
-            "negara_utama",
-            "durasi_menit",
-            "persen_selesai",
-            "perangkat",
-            "waktu_akses",
-        ]
+        kolom_aman = [kolom["kolom"] for kolom in SKEMA_LOG_TONTONAN]
         df_sql = df_potongan[[k for k in kolom_aman if k in df_potongan.columns]]
 
         mulai_tulis_sql = time.perf_counter()
         koneksi = sqlite3.connect(DB_SQLITE)
-        df_sql.to_sql("log_tontonan", koneksi, if_exists="replace", index=False)
+        df_sql.to_sql(NAMA_TABEL_LOG, koneksi, if_exists="replace", index=False)
         koneksi.commit()
         waktu_tulis_sql = (time.perf_counter() - mulai_tulis_sql) * 1000
 
@@ -89,19 +105,7 @@ def jalankan_uji_penyimpanan(data_bersih, kumpulan_log, batas_maksimal):
 
     df_benchmark = pd.DataFrame(hasil_uji)
 
-    skema_sql = """CREATE TABLE log_tontonan (
-    log_id TEXT PRIMARY KEY,
-    user_id TEXT NOT NULL,
-    show_id TEXT NOT NULL,
-    judul TEXT,
-    kategori TEXT,
-    genre_utama TEXT,
-    negara_utama TEXT,
-    durasi_menit INTEGER,
-    persen_selesai INTEGER,
-    perangkat TEXT,
-    waktu_akses TEXT
-);"""
+    skema_sql = bangun_ddl_sql()
 
     contoh_nosql = json.dumps(kumpulan_log[:2], indent=2)
 
