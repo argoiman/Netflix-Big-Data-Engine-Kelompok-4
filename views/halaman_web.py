@@ -375,39 +375,7 @@ def tampilkan_halaman_satu(
         "Ringkasan ingestion log tontonan, karantina data, dan performa penyimpanan",
     )
 
-    total_log_aktif = len(kumpulan_log)
-    tampilkan_kartu_stat(
-        [
-            {
-                "label": "Katalog Bersih",
-                "nilai": f"{ringkasan_audit['total_bersih']:,}",
-                "sub": "Judul siap analisis",
-                "varian": "merah",
-                "dekorasi": "batang",
-            },
-            {
-                "label": "Stream Log",
-                "nilai": f"{total_log_aktif:,}",
-                "sub": "Event tontonan aktif",
-                "varian": "tua",
-                "dekorasi": "gelombang",
-            },
-            {
-                "label": "Karantina",
-                "nilai": f"{len(kumpulan_karantina):,}",
-                "sub": "Record anomali",
-                "varian": "abu",
-                "dekorasi": "garis",
-            },
-            {
-                "label": "Kualitas Data",
-                "nilai": f"{ringkasan_audit['skor_kualitas']}%",
-                "sub": "Skor kelengkapan",
-                "varian": "campur",
-                "dekorasi": "cincin",
-            },
-        ]
-    )
+    slot_kartu = st.empty()
 
     area_utama, panel_kanan = st.columns([2.2, 1], gap="large")
 
@@ -642,6 +610,40 @@ def tampilkan_halaman_satu(
                     height=320,
                     hide_index=True,
                 )
+
+    with slot_kartu.container():
+        tampilkan_kartu_stat(
+            [
+                {
+                    "label": "Katalog Bersih",
+                    "nilai": f"{ringkasan_audit['total_bersih']:,}",
+                    "sub": "Judul siap analisis",
+                    "varian": "merah",
+                    "dekorasi": "batang",
+                },
+                {
+                    "label": "Stream Log",
+                    "nilai": f"{len(st.session_state['kumpulan_log']):,}",
+                    "sub": "Event tontonan aktif",
+                    "varian": "tua",
+                    "dekorasi": "gelombang",
+                },
+                {
+                    "label": "Karantina",
+                    "nilai": f"{len(st.session_state['kumpulan_karantina']):,}",
+                    "sub": "Record anomali",
+                    "varian": "abu",
+                    "dekorasi": "garis",
+                },
+                {
+                    "label": "Kualitas Data",
+                    "nilai": f"{ringkasan_audit['skor_kualitas']}%",
+                    "sub": "Skor kelengkapan",
+                    "varian": "campur",
+                    "dekorasi": "cincin",
+                },
+            ]
+        )
 
 
 def tampilkan_halaman_dua(

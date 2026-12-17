@@ -76,7 +76,9 @@ def bersihkan_dataframe_katalog(df_sumber):
     df = df.drop_duplicates(subset=["title", "type"]).copy()
     tanggal_terparse = pd.to_datetime(df["date_added"].astype(str).str.strip(), errors="coerce")
     df["tahun_tambah"] = tanggal_terparse.dt.year.fillna(2024).astype(int)
-    df["negara_utama"] = df["country"].apply(lambda teks: str(teks).split(",")[0].strip())
+    df["negara_utama"] = df["country"].apply(
+        lambda teks: next((n.strip() for n in str(teks).split(",") if n.strip()), "Global")
+    )
     df["genre_utama"] = df["listed_in"].apply(lambda teks: str(teks).split(",")[0].strip())
     return df
 
