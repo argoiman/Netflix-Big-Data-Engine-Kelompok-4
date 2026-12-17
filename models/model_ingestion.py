@@ -12,6 +12,23 @@ from config.pengaturan import (
 )
 
 
+def nomor_id_berikutnya(kumpulan, awalan):
+    """Nomor urut ID baru = nomor terbesar yang sudah dipakai + 1.
+
+    Jangan pakai len(kumpulan) + 1: nomor log yang ada tidak selalu mulai
+    dari 1 (data saat ini mulai LOG-100001) dan record bisa saja terhapus,
+    sehingga hitungan berbasis jumlah data menghasilkan ID kembar.
+    """
+    nomor_maks = 0
+    for item in kumpulan:
+        log_id = str(item.get("log_id", ""))
+        if log_id.startswith(awalan):
+            sisa = log_id[len(awalan):]
+            if sisa.isdigit():
+                nomor_maks = max(nomor_maks, int(sisa))
+    return nomor_maks + 1
+
+
 def pastikan_dataset_tersedia():
     return FILE_MENTAH.exists() or FILE_BERSIH.exists()
 
@@ -217,7 +234,7 @@ def suntik_log_satuan(
     skema_v2=False,
 ):
     baris_film = data_bersih[data_bersih["title"] == judul_pilihan].iloc[0]
-    nomor_baru = len(kumpulan_log) + 1
+    nomor_baru = nomor_id_berikutnya(kumpulan_log, "LOG-")
     catatan_baru = {
         "log_id": f"LOG-{nomor_baru:05d}",
         "user_id": user_id.strip().upper() if user_id.strip() else "USR-1001",
@@ -305,7 +322,8 @@ def suntik_log_batch(
 
     log_valid_baru = []
     log_rusak_baru = []
-    indeks_awal = len(kumpulan_log) + 1
+    indeks_awal = nomor_id_berikutnya(kumpulan_log, "LOG-")
+    nomor_err_awal = nomor_id_berikutnya(kumpulan_karantina, "ERR-")
 
     for _ in range(jumlah_batch):
         tayangan = random.choice(daftar_tayangan)
@@ -322,7 +340,7 @@ def suntik_log_batch(
             durasi_err = -random.randint(5, 45) if jenis_rusak == "durasi_negatif" else random.randint(20, 120)
             persen_err = random.randint(115, 195) if jenis_rusak == "persen_lebih" else random.randint(30, 95)
             catatan_rusak = {
-                "log_id": f"ERR-{len(kumpulan_karantina) + len(log_rusak_baru) + 1:04d}",
+                "log_id": f"ERR-{nomor_err_awal + len(log_rusak_baru):04d}",
                 "user_id": "" if jenis_rusak == "user_kosong" else f"USR-{random.randint(1001, 1500)}",
                 "judul": tayangan["title"],
                 "durasi_menit": durasi_err,
