@@ -106,8 +106,9 @@ def tampilkan_kartu_stat(daftar_kartu):
             </div>
         </div>
         """
+    jumlah = len(daftar_kartu)
     render_html(
-        f'<div class="nf-stat-grid" style="grid-template-columns: repeat({len(daftar_kartu)}, minmax(0, 1fr));">'
+        f'<div class="nf-stat-grid nf-stat-grid--{jumlah}">'
         f"{isi}</div>"
     )
 
@@ -125,11 +126,11 @@ def tampilkan_grid_rekomendasi(df_rek):
         st.info("Belum ada rekomendasi yang cocok untuk parameter ini.")
         return
 
-    for awal in range(0, len(df_rek), 2):
-        kolom = st.columns(2, gap="medium")
-        for idx, (_, baris) in enumerate(df_rek.iloc[awal : awal + 2].iterrows()):
-            with kolom[idx]:
-                render_html(html_kartu_rekomendasi(baris, awal + idx + 1))
+    semua_kartu = "".join(
+        html_kartu_rekomendasi(baris, idx + 1)
+        for idx, (_, baris) in enumerate(df_rek.iterrows())
+    )
+    render_html(f'<div class="rek-grid">{semua_kartu}</div>')
 
 
 def _bagian_alasan(alasan):
